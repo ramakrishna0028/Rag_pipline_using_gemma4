@@ -8,7 +8,7 @@ from langchain_core.prompts import ChatPromptTemplate
 DB_PATH = "db/"
 
 def main():
-    print("🤖 Gemma 4 RAG सिस्टम (type 'exit' to quit)\n")
+    print("🤖 Gemma 4 RAG (type 'exit' to quit)\n")
 
     # Load embedding + DB
     embedding = HuggingFaceEmbeddings(
