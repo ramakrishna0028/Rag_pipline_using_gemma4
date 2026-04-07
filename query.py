@@ -1,7 +1,9 @@
-from langchain_community.llms import Ollama
-from langchain.embeddings import HuggingFaceEmbeddings
-from langchain.vectorstores import Chroma
-from langchain.chains import RetrievalQA
+from langchain_ollama import OllamaLLM
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
+from langchain.chains import create_retrieval_chain
+from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_core.prompts import ChatPromptTemplate
 
 DB_PATH = "db/"
 
@@ -21,12 +23,28 @@ def main():
     retriever = db.as_retriever(search_kwargs={"k": 3})
 
     # Load LLM
-    llm = Ollama(model="gemma:4")
+    llm = OllamaLLM(model="gemma4:e4b")
 
-    qa = RetrievalQA.from_chain_type(
-        llm=llm,
-        retriever=retriever
+    # Define prompt template
+    system_prompt = (
+        "You are an assistant for question-answering tasks. "
+        "Use the following pieces of retrieved context to answer the question. "
+        "If you don't know the answer, just say that you don't know. "
+        "Use three sentences maximum and keep the answer concise."
+        "\n\n"
+        "{context}"
     )
+
+    prompt = ChatPromptTemplate.from_messages(
+        [
+            ("system", system_prompt),
+            ("human", "{input}"),
+        ]
+    )
+
+    # Create chains
+    question_answer_chain = create_stuff_documents_chain(llm, prompt)
+    rag_chain = create_retrieval_chain(retriever, question_answer_chain)
 
     while True:
         query = input("\n❓ Ask: ")
@@ -34,8 +52,10 @@ def main():
         if query.lower() == "exit":
             break
 
-        result = qa.run(query)
-        print("\n💡 Answer:\n", result)
+        # In modern LangChain, invoke() is preferred over run()
+        response = rag_chain.invoke({"input": query})
+        
+        print("\n💡 Answer:\n", response["answer"])
 
 
 if __name__ == "__main__":

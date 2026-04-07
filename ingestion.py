@@ -1,6 +1,6 @@
 from utils import load_documents, split_documents
-from langchain.embeddings import HuggingFaceEmbeddings
-from langchain.vectorstores import Chroma
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
 
 DB_PATH = "db/"
 
@@ -20,7 +20,8 @@ def main():
         persist_directory=DB_PATH
     )
 
-    db.persist()
+    # In modern Chroma, persistence is automatic
+    # db.persist()
 
     print("✅ Ingestion complete. DB stored in /db")
 
